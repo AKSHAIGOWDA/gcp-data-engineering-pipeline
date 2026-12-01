@@ -111,18 +111,11 @@ class LocalWarehouse:
         cur = self.conn.cursor()
         cur.executescript(
             """
-            INSERT INTO fact_orders (
+            INSERT OR REPLACE INTO fact_orders (
                 order_id, customer_id, order_date, region, status, amount_usd, updated_at
             )
             SELECT order_id, customer_id, order_date, region, status, amount_usd, updated_at
-            FROM stg_orders
-            ON CONFLICT(order_id) DO UPDATE SET
-                customer_id = excluded.customer_id,
-                order_date = excluded.order_date,
-                region = excluded.region,
-                status = excluded.status,
-                amount_usd = excluded.amount_usd,
-                updated_at = excluded.updated_at;
+            FROM stg_orders;
 
             DELETE FROM daily_revenue_summary;
 
